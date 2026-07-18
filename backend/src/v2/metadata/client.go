@@ -1468,24 +1468,23 @@ func (c *Client) getContextByID(ctx context.Context, id int64) (*pb.Context, err
 	return contexts[0], nil
 }
 
-func FormatExecutionParameters(execution *Execution) map[string]interface{} {
+func FormatExecutionParameters(execution *Execution) (map[string]interface{}, error) {
 	if execution == nil {
-		return nil
+		return nil, nil
 	}
 	params := make(map[string]interface{})
 	inputParams, _, err := execution.GetParameters()
 	if err != nil {
-		glog.Errorf("failed to retrieve task parameters: %v", err)
-	} else {
-		for key, value := range inputParams {
-			if value == nil {
-				params[key] = nil
-				continue
-			}
-			params[key] = value.AsInterface()
-		}
+		return nil, fmt.Errorf("failed to retrieve task parameters: %w", err)
 	}
-	return params
+	for key, value := range inputParams {
+		if value == nil {
+			params[key] = nil
+			continue
+		}
+		params[key] = value.AsInterface()
+	}
+	return params, nil
 }
 
 func FormatScalarMetricArtifacts(outputArtifacts []*OutputArtifact) map[string]float64 {

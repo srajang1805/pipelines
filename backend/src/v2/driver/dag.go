@@ -137,7 +137,11 @@ func DAG(ctx context.Context, opts Options, mlmd *metadata.Client) (execution *E
 				status = pb.Execution_FAILED
 			}
 
-			taskPluginInfo.UpdateTaskInfoWithMetadata(status.String(), nil, metadata.FormatExecutionParameters(createdExecution))
+			executionParams, paramsErr := metadata.FormatExecutionParameters(createdExecution)
+			if paramsErr != nil {
+				glog.Errorf("failed to format execution parameters: %v", paramsErr)
+			}
+			taskPluginInfo.UpdateTaskInfoWithMetadata(status.String(), nil, executionParams)
 			dispatchErr := opts.PluginDispatcher.OnTaskEnd(ctx, taskPluginInfo)
 			if dispatchErr != nil {
 				glog.Errorf("failed to dispatch task end: %v", dispatchErr)

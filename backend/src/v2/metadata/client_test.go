@@ -483,7 +483,10 @@ func TestFormatExecutionParameters(t *testing.T) {
 		"param_two": float64(42),
 	}
 
-	result := metadata.FormatExecutionParameters(execution)
+	result, err := metadata.FormatExecutionParameters(execution)
+	if err != nil {
+		t.Fatalf("FormatExecutionParameters() unexpected error: %v", err)
+	}
 
 	if diff := cmp.Diff(expectedResult, result); diff != "" {
 		t.Errorf("result differs from expected (-want +got):\n%s", diff)

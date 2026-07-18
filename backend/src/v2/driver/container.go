@@ -217,8 +217,12 @@ func Container(ctx context.Context, opts Options, mlmd *metadata.Client, cacheCl
 		if opts.Task.GetCachingOptions().GetEnableCache() && ecfg.CachedMLMDExecutionID != "" {
 			var outputArtifacts []*metadata.OutputArtifact
 			var executorOutput *pipelinespec.ExecutorOutput
+			executionParams, paramsErr := metadata.FormatExecutionParameters(createdExecution)
+			if paramsErr != nil {
+				glog.Errorf("failed to format execution parameters for cached execution: %v", paramsErr)
+			}
 			defer func() {
-				taskPluginInfo.UpdateTaskInfoWithMetadata("CACHED", metadata.FormatScalarMetricArtifacts(outputArtifacts), metadata.FormatExecutionParameters(createdExecution))
+				taskPluginInfo.UpdateTaskInfoWithMetadata("CACHED", metadata.FormatScalarMetricArtifacts(outputArtifacts), executionParams)
 				dispatchErr = opts.PluginDispatcher.OnTaskEnd(ctx, taskPluginInfo)
 				if dispatchErr != nil {
 					glog.Errorf("failed to dispatch task end: %v", dispatchErr)

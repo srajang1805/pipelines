@@ -206,10 +206,14 @@ func (l *LauncherV2) Execute(ctx context.Context) (err error) {
 		glog.Infof("publish success.")
 
 		if dispatcher != nil {
+			executionParams, paramsErr := metadata.FormatExecutionParameters(execution)
+			if paramsErr != nil {
+				glog.Errorf("failed to format execution parameters: %v", paramsErr)
+			}
 			taskPluginInfo := &plugins.TaskInfo{
 				RunStatus:     status.String(),
 				ScalarMetrics: metadata.FormatScalarMetricArtifacts(outputArtifacts),
-				Parameters:    metadata.FormatExecutionParameters(execution),
+				Parameters:    executionParams,
 			}
 			dispatchErr := dispatcher.OnTaskEnd(ctx, taskPluginInfo)
 			if dispatchErr != nil {
